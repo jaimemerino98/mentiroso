@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dados del mentiroso</title>
+<meta name="description" content="Dados del mentiroso: cinco dados de póker y un cubilete sobre tapete verde.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mentiroso">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-192.png">
+<style>
+@font-face{font-family:"Abril Fatface";src:url(abril.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:500;src:url(barlow-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(barlow-600.woff2) format("woff2");font-display:swap}
+html{background:#07432a;overscroll-behavior:none}
+:root{color-scheme:dark;--felt:#0f6b3e;--deep:#07432a;--line:#8fcf9f;--ivory:#fbf3dc;--ink:#1c1712;--red:#c2202b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;overflow:hidden;color:var(--ivory);font:500 16px/1.35 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 .12 0 0 0 0 .05 0 0 0 .55 -.1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 42%,#1b8a52,var(--felt) 45%,var(--deep) 100%)}
+button{font:600 16px/1.1 Barlow,system-ui,sans-serif;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffd75e;outline-offset:3px}
+button:disabled{cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,env(safe-area-inset-top,0px)) 16px 0;position:relative;z-index:9}
+h1{margin:0;font:400 23px/1.05 "Abril Fatface",Georgia,serif}
+#new{min-height:44px;padding:0 14px;border-radius:22px;background:#06351fd9;white-space:nowrap}
+#new.ask{background:var(--red)}
+</style>
+<header><h1>Dados del mentiroso</h1><button id="new">Nueva partida</button></header>
+
+<style>
+#stage{flex:1;position:relative;min-height:0}
+#tray{position:absolute;border:2px solid var(--line);border-radius:18px;opacity:.85;display:grid;place-items:center;text-align:center;padding:0 14px}
+#shade{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#02200fcc,#02200f00)}
+.w{position:absolute;left:0;top:0;z-index:2;transition:transform .32s cubic-bezier(.3,.8,.4,1)}
+.w.drag{transition:none;z-index:7}
+.die{display:block;position:relative;width:var(--d);height:var(--d);padding:0;border-radius:20%;background:linear-gradient(150deg,#fffdf3,#f1e4c0);box-shadow:inset 0 0 0 1.5px #fff8,inset -3px -4px 6px #b9a26a66,0 5px 0 #c9b684,0 9px 9px #011a0c99;touch-action:none;transform:rotate(var(--r))}
+.die svg{display:block;width:100%;height:100%;pointer-events:none}
+.die.spin{animation:spin .32s linear infinite}
+@keyframes spin{25%{transform:translateY(-16px) rotate(90deg)}50%{transform:translateY(-22px) rotate(180deg)}75%{transform:translateY(-10px) rotate(270deg)}to{transform:rotate(360deg)}}
+.roll{position:absolute;top:calc(100% + 10px);left:50%;translate:-50%;width:calc(var(--d) + 4px);height:44px;padding:0;font-size:15px}
+.roll i{font-style:normal;display:grid;place-items:center;height:32px;border-radius:16px;background:var(--ivory);color:var(--ink)}
+.roll:disabled i{background:none;color:#cfe8d3}
+#cup{position:absolute;z-index:4;padding:0;transition:transform .34s cubic-bezier(.3,.8,.4,1);transform-origin:50% 100%;border-radius:30px}
+#cup svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+#cup.up{transform:translateY(var(--lift)) rotate(-7deg)}
+#cup.shake{animation:shake .17s linear 5}
+@keyframes shake{20%{transform:translate(-13px,-7px) rotate(-6deg)}50%{transform:translate(4px,-12px) rotate(2deg)}80%{transform:translate(14px,-5px) rotate(6deg)}}
+</style>
+<main id="stage">
+<div id="tray"><span id="trayText">Aquí van los dados que saques</span></div>
+<div id="shade"></div>
+<button id="cup" aria-label="Levantar el cubilete">
+<svg viewBox="0 0 240 216" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="g"><stop offset="0" stop-color="#4a1712"/><stop offset=".28" stop-color="#a8432c"/><stop offset=".5" stop-color="#8a3022"/><stop offset="1" stop-color="#34100d"/></linearGradient>
+<linearGradient id="b"><stop offset="0" stop-color="#2c0d0b"/><stop offset=".28" stop-color="#7a2b1e"/><stop offset="1" stop-color="#200908"/></linearGradient>
+</defs>
+<path fill="url(#g)" d="M46 20 Q120 40 194 20 L226 188 Q120 236 14 188Z"/>
+<ellipse cx="120" cy="20" rx="74" ry="14" fill="#a34a33"/><ellipse cx="120" cy="20" rx="62" ry="10" fill="#7d2d20"/>
+<path fill="url(#b)" d="M19 160 Q120 206 221 160 L227 190 Q120 238 13 190Z"/>
+<path fill="url(#b)" d="M44 32 Q120 54 196 32 L199 48 Q120 71 41 48Z"/>
+<g fill="none" stroke="#e8b878" stroke-width="2" stroke-dasharray="7 5"><path d="M20 168 Q120 213 220 168"/><path d="M16 184 Q120 231 224 184"/><path d="M43 43 Q120 65 197 43"/></g>
+<path fill="#e8b878" d="M120 88c-7 13-25 19-25 33 0 13 15 16 22 7-1 9-4 13-9 17h24c-5-4-8-8-9-17 7 9 22 6 22-7 0-14-18-20-25-33Z"/>
+</svg></button>
+</main>
+
+<style>
+footer{padding:4px 16px max(16px,env(safe-area-inset-bottom,0px));position:relative;z-index:9;width:100%;max-width:560px;margin:0 auto}
+#hint{margin:0 0 10px;min-height:44px;display:grid;place-items:center;text-align:center;text-wrap:balance}
+.acts{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.acts button{min-height:54px;border-radius:14px;padding:0 10px}
+#shakeB{background:var(--ivory);color:var(--ink);font-size:18px;box-shadow:0 4px 0 #b9a670}
+#pass{background:#06351f;box-shadow:0 4px 0 #03200f}
+.acts button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+#shakeB:disabled{background:#0b4f2f;color:#b9d9bf;box-shadow:none}
+#opts{display:flex;justify-content:space-around;gap:8px;margin-top:8px}
+#opts button{min-height:44px;padding:0 4px;color:#d9f0dc;text-decoration:underline;text-underline-offset:4px}
+#opts [aria-pressed=true]{text-decoration:none}
+#opts [hidden]{display:none}
+</style>
+<footer>
+<p id="hint" role="status"></p>
+<div class="acts"><button id="shakeB">Agitar</button><button id="pass">Pasar cubilete</button></div>
+<div id="opts"><button id="motion" aria-pressed="false" hidden>Activar agitar con el móvil</button><button id="snd" aria-pressed="true">Sonido: sí</button></div>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='mentiroso-v1';
+const NAMES=['As','Rey','Dama','Jota','Rojo','Negro'];
+const pips=(p,c)=>p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.5" fill="${c}"/>`).join('');
+const L=(t,c)=>`<text x="50" y="75" text-anchor="middle" font-family="'Abril Fatface',Georgia,serif" font-size="72" fill="${c}">${t}</text>`;
+const FACES=[
+ `<path fill="#1c1712" d="M50 9C41 28 13 39 13 60c0 19 22 23 32 10-1 10-5 16-11 21h32c-6-5-10-11-11-21 10 13 32 9 32-10C87 39 59 28 50 9Z"/><text x="50" y="68" text-anchor="middle" font-family="'Abril Fatface',Georgia,serif" font-size="38" fill="#fffdf3">A</text>`,
+ L('K','#c2202b'),L('Q','#14633b'),L('J','#1d4a9c'),
+ pips([[27,22],[27,50],[27,78],[73,22],[73,50],[73,78],[50,36],[50,64]],'#c2202b'),
+ pips([[27,22],[27,50],[27,78],[73,22],[73,50],[73,78],[50,50]],'#1c1712')];
+const svg=v=>`<svg viewBox="0 0 100 100" aria-hidden="true">${v==null?L('?','#a08d5f'):FACES[v]}</svg>`;
+const rnd=()=>{const a=new Uint8Array(1);do crypto.getRandomValues(a);while(a[0]>=252);return a[0]%6};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fresh=()=>({dice:[0,1,2,3,4].map(()=>({v:null,out:false,done:false,r:rnd()*3-7})),order:[0,1,2,3,4],turn:1});
+let S=fresh(),up=false,busy=false,geo={},askT,moving=false,msg='',msgT;
+
+const els=S.dice.map((_,i)=>{
+ const w=document.createElement('div');w.className='w';
+ w.innerHTML='<button class="die"></button><button class="roll"><i></i></button>';
+ $('stage').insertBefore(w,$('cup'));
+ const die=w.firstChild,roll=w.lastChild;
+ let p=null;
+ die.onpointerdown=e=>{if(busy)return;p={x:e.clientX,y:e.clientY,on:false};die.setPointerCapture(e.pointerId)};
+ die.onpointermove=e=>{if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(!p.on&&Math.hypot(dx,dy)>9){p.on=true;w.classList.add('drag')}
+  if(p.on)w.style.transform=`translate(${geo.pos[i][0]+dx}px,${geo.pos[i][1]+dy}px)`};
+ die.onpointerup=e=>{if(!p)return;const q=p;p=null;w.classList.remove('drag');
+  if(!q.on)return move(i,!S.dice[i].out);
+  const y=e.clientY-$('stage').getBoundingClientRect().top;move(i,y>geo.cb+geo.d*.2)};
+ die.onpointercancel=()=>{p=null;w.classList.remove('drag');draw()};
+ die.onclick=e=>{if(e.detail===0&&!busy)move(i,!S.dice[i].out)};
+ roll.onclick=()=>rollOut(i);
+ return{w,die,roll};
+});
+
+// Sonido sintetizado: cada golpe es un chasquido corto de dado contra dado o cuero.
+const MUTE='mentiroso-mudo';
+let ac=null,muted=false,clacks=null;
+try{muted=localStorage.getItem(MUTE)==='1'}catch{}
+function unlock(){
+ if(muted)return;
+ try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}
+}
+function makeClacks(c){
+ return[1900,2350,2800,3300].map(f=>{
+  const n=Math.floor(c.sampleRate*.07),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++){const t=i/c.sampleRate;
+   d[i]=(Math.random()*2-1)*Math.exp(-t*420)*.7+Math.sin(6.283*f*t)*Math.exp(-t*130)*.35+Math.sin(6.283*f*1.52*t)*Math.exp(-t*190)*.2}
+  return b});
+}
+function hit(c,to,t,vol,rate){
+ const s=c.createBufferSource(),g=c.createGain();
+ s.buffer=clacks[Math.floor(Math.random()*4)];s.playbackRate.value=rate*(.85+Math.random()*.3);
+ g.gain.value=vol;s.connect(g).connect(to);s.start(t);
+}
+function thud(c,to,t,vol,f){
+ const o=c.createOscillator(),g=c.createGain();
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+.12);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+ o.connect(g).connect(to);o.start(t);o.stop(t+.18);
+}
+function bus(c,cut,body){
+ const lp=c.createBiquadFilter(),pk=c.createBiquadFilter(),cp=c.createDynamicsCompressor();
+ lp.type='lowpass';lp.frequency.value=cut;pk.type='peaking';pk.frequency.value=620;pk.Q.value=1.4;pk.gain.value=body;
+ lp.connect(pk).connect(cp).connect(c.destination);return lp;
+}
+function rattle(c,n){
+ clacks??=makeClacks(c);
+ const b=bus(c,4200,9),t0=c.currentTime+.02;
+ for(let k=0;k<10;k++){
+  const t=t0+k*.082;
+  for(let j=0;j<1+n;j++)hit(c,b,t+Math.random()*.05,.35+Math.random()*.5,.8);
+  thud(c,b,t,.12,210);
+ }
+ thud(c,b,t0+.86,.9,150);hit(c,b,t0+.87,.6,.6);
+}
+function tumble(c){
+ clacks??=makeClacks(c);
+ const b=bus(c,3000,4);let t=c.currentTime+.05,gap=.15,v=.9;
+ while(gap>.025){hit(c,b,t,v,.75);thud(c,b,t,v*.45,170);t+=gap;gap*=.76;v*=.8}
+}
+function play(f,...a){
+ if(muted||!ac)return;
+ const go=()=>{try{f(ac,...a)}catch{}},t=performance.now();
+ if(ac.state==='running')go();else ac.resume().then(()=>performance.now()-t<300&&go()).catch(()=>{});
+}
+function showSound(){$('snd').textContent='Sonido: '+(muted?'no':'sí');$('snd').setAttribute('aria-pressed',!muted)}
+function toggleSound(){muted=!muted;try{localStorage.setItem(MUTE,muted?'1':'')}catch{}showSound();
+ if(!muted){unlock();setTimeout(()=>play(tumble),120)}}
+
+function move(i,out){
+ if(busy)return;
+ const x=S.dice[i];
+ if(x.out!==out){x.out=out;S.order=S.order.filter(k=>k!==i).concat(i)}
+ draw();save();
+}
+async function rollOut(i){
+ const x=S.dice[i];if(busy||x.done||!x.out)return;
+ busy=true;x.done=true;x.v=rnd();x.r=rnd()*3-7;save();draw();
+ const {die}=els[i];die.classList.add('spin');play(tumble);
+ for(let k=0;k<8;k++){die.innerHTML=svg(rnd());await wait(80)}
+ die.classList.remove('spin');busy=false;draw();
+}
+async function shake(){
+ const t=S.dice.filter(x=>!x.out&&!x.done);if(busy||!t.length)return;
+ const was=up;busy=true;up=false;draw();
+ if(was)await wait(360);
+ for(const x of t){x.v=rnd();x.done=true;x.r=rnd()*3-7}
+ save();
+ play(rattle,t.length);
+ $('cup').classList.add('shake');await wait(860);$('cup').classList.remove('shake');
+ busy=false;draw();
+}
+function cover(){if(busy)return;up=!up;draw()}
+function pass(){if(busy)return;quietUntil=performance.now()+2500;hits=[];up=false;S.turn++;S.dice.forEach(x=>x.done=false);draw();save()}
+function reset(){
+ if(busy)return;
+ const b=$('new');clearTimeout(askT);
+ const calm=()=>{b.classList.remove('ask');b.textContent='Nueva partida'};
+ if(!b.classList.contains('ask')&&S.dice.some(x=>x.v!=null)){
+  b.classList.add('ask');b.textContent='¿Empezar de cero?';askT=setTimeout(calm,3000);return}
+ calm();up=false;S=fresh();draw();save();
+}
+
+function layout(){
+ const s=$('stage'),W=s.clientWidth,H=s.clientHeight;
+ const d=Math.max(34,Math.min(82,(Math.min(W,620)-44)/5-9,H/7.4)),gap=9;
+ const ot=H-d-62,cb=ot-d*.45,cw=d*4.55,ch=d*3.55;
+ geo={d,cb,pos:[]};
+ s.style.setProperty('--d',d+'px');s.style.setProperty('--lift',-d*2.62+'px');
+ Object.assign($('cup').style,{width:cw+'px',height:ch+'px',left:(W-cw)/2+'px',top:cb-ch+'px'});
+ Object.assign($('shade').style,{width:cw*1.25+'px',height:d*1.7+'px',left:(W-cw*1.25)/2+'px',top:cb-d*1.25+'px'});
+ const tw=5*d+4*gap+20;
+ Object.assign($('tray').style,{width:tw+'px',height:d+64+'px',left:(W-tw)/2+'px',top:ot-10+'px'});
+ const inn=S.order.filter(i=>!S.dice[i].out),out=S.order.filter(i=>S.dice[i].out);
+ out.forEach((i,k)=>geo.pos[i]=[W/2+(k-out.length/2)*(d+gap)+gap/2,ot]);
+ const top=inn.length>3?2:0,low=inn.length-top;
+ inn.forEach((i,k)=>{const f=k<top,n=f?top:low,j=f?k:k-top;
+  geo.pos[i]=[W/2+(j-n/2)*(d*1.12)+d*.06,cb-d*(f?2.56:1.44)-(n===3&&j!==1?d*.08:0)]});
+}
+function draw(){
+ layout();
+ const out=S.dice.filter(x=>x.out).length,inn=5-out,can=S.dice.filter(x=>!x.out&&!x.done).length,free=S.dice.filter(x=>!x.done).length;
+ els.forEach(({w,die,roll},i)=>{
+  const x=S.dice[i],seen=x.out||up,[a,b]=geo.pos[i];
+  w.style.transform=`translate(${a}px,${b}px)`;
+  die.style.setProperty('--r',(x.out?x.r/3:x.r)+'deg');
+  if(seen)die.innerHTML=svg(x.v);
+  die.disabled=!seen;
+  die.setAttribute('aria-label',seen?`${x.v==null?'Dado sin tirar':NAMES[x.v]}. ${x.out?'Meter en el cubilete':'Sacar del cubilete'}`:'Dado tapado');
+  roll.hidden=!x.out;roll.disabled=x.done||busy;
+  roll.firstChild.textContent=x.done?'Tirado':'Tirar';
+ });
+ $('trayText').hidden=out>0;
+ $('cup').classList.toggle('up',up);
+ $('cup').setAttribute('aria-label',up?'Tapar los dados':'Levantar el cubilete');
+ $('shakeB').disabled=busy||!can;
+ $('shakeB').textContent=can?`Agitar ${can} ${can===1?'dado':'dados'}`:inn?'Dados ya tirados':'Cubilete vacío';
+ const virgin=S.dice.every(x=>x.v==null);
+ $('hint').textContent=msg?msg:busy?'Rodando…':
+  up?'Toca un dado para sacarlo o meterlo. Toca el cubilete para tapar.':
+  virgin?(moving?'Agita el móvil para empezar.':'Agita el cubilete para empezar.'):
+  free===5&&S.turn>1?'Turno del siguiente. Toca el cubilete para mirar o canta sin tocar.':
+  free?`Puedes tirar ${free} ${free===1?'dado':'dados'} más. Toca el cubilete para mirar.`:
+  'Toca el cubilete para mirar. Canta tu jugada y pásalo.';
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function start(d){
+ try{d=d?.dice?d:JSON.parse(localStorage.getItem(KEY))}catch{d=null}
+ if(d?.dice?.length===5&&d.order?.length===5)S=d;
+ draw();
+}
+
+// Agitar el móvil: tres sacudidas fuertes en sentidos opuestos en menos de un segundo.
+const WANT='mentiroso-agitar',HARD=13;
+let lastEvent=0,quietUntil=0,peak=null,hits=[],grav=null;
+const want=v=>{try{v===undefined||localStorage.setItem(WANT,v?'1':'');return localStorage.getItem(WANT)==='1'}catch{return false}};
+function say(t){msg=t;clearTimeout(msgT);msgT=setTimeout(()=>{msg='';draw()},9000);draw()}
+function onMotion(e){
+ let a=e.acceleration;
+ if(a?.x==null){
+  const g=e.accelerationIncludingGravity;if(g?.x==null)return;
+  grav=grav?{x:grav.x*.9+g.x*.1,y:grav.y*.9+g.y*.1,z:grav.z*.9+g.z*.1}:{x:g.x,y:g.y,z:g.z};
+  a={x:g.x-grav.x,y:g.y-grav.y,z:g.z-grav.z};
+ }
+ const now=lastEvent=performance.now();
+ if(busy||now<quietUntil||Math.hypot(a.x,a.y,a.z)<HARD)return;
+ hits=hits.filter(t=>now-t<900);
+ if(!hits.length||a.x*peak.x+a.y*peak.y+a.z*peak.z<0){hits.push(now);peak={x:a.x,y:a.y,z:a.z}}
+ if(hits.length>=3){hits=[];quietUntil=now+1500;shake()}
+}
+function setMoving(on){
+ moving=on;removeEventListener('devicemotion',onMotion);if(on)addEventListener('devicemotion',onMotion);
+ $('motion').setAttribute('aria-pressed',on);
+ $('motion').textContent=on?'Agitar con el móvil: activado':'Activar agitar con el móvil';draw();
+}
+async function listen(quiet){
+ lastEvent=0;hits=[];setMoving(true);await wait(1300);
+ if(lastEvent||!moving)return;
+ setMoving(false);if(!quiet)noMotion();
+}
+const noMotion=()=>say('Aquí no llega el movimiento del móvil. Puedes seguir usando el botón Agitar.');
+async function toggleMotion(){
+ if(moving){want(false);setMoving(false);return}
+ want(true);
+ const D=window.DeviceMotionEvent;
+ if(D?.requestPermission){
+  try{if(await D.requestPermission()!=='granted'){say('Has denegado el permiso de movimiento. Puedes seguir usando el botón Agitar.');return}}
+  catch{noMotion();return}
+ }
+ listen(false);
+}
+async function initMotion(){
+ if(!matchMedia('(pointer:coarse)').matches)return;
+ $('motion').hidden=false;$('motion').onclick=toggleMotion;
+ if(!want())return;
+ await listen(true);
+ // iOS vuelve a pedir permiso en cada arranque y solo tras un toque: se pide en el primero.
+ if(!moving&&window.DeviceMotionEvent?.requestPermission)addEventListener('click',async e=>{
+  if(e.target.closest('#motion'))return;
+  try{if(await DeviceMotionEvent.requestPermission()==='granted')listen(true)}catch{}
+ },{once:true});
+}
+$('snd').onclick=toggleSound;showSound();
+for(const x of['pointerup','click','keydown'])addEventListener(x,unlock,true);
+$('cup').onclick=cover;$('shakeB').onclick=shake;$('pass').onclick=pass;$('new').onclick=reset;
+const ro=new ResizeObserver(()=>draw());ro.observe($('stage'));
+start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+initMotion();
+}
+</script>
+</body>
+</html>
